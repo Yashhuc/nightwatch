@@ -159,3 +159,5 @@ vite.config.ts.timestamp-*
 state.db
 state.db-wal
 state.db-shm
+
+MORNING_REPORT.md
