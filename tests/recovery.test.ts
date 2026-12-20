@@ -3,15 +3,16 @@ import { unlink, mkdtemp, rm } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import process from "node:process";
 import { test } from "node:test";
 
- test("store recovers runs, steps, and issues without duplicates", async () => {
+test("store recovers runs, steps, and issues without duplicates", async () => {
   const directory = await mkdtemp(join(tmpdir(), "nightwatch-recovery-"));
   const databasePath = join(directory, "recovery.db");
   process.env.DB_PATH = databasePath;
 
   try {
-    const store = await import("../src/store.js");
+    const store = await import("../dist/store.js");
     const runId = "recovery-run";
 
     store.initRun(runId);
