@@ -1,0 +1,29 @@
+{
+  "name": "nightwatch",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yashhuc/nightwatch.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Yashhuc/nightwatch/issues"
+  },
+  "homepage": "https://github.com/Yashhuc/nightwatch#readme",
+  "dependencies": {
+    "@future-agi/omega": "^1.5.0",
+    "@future-agi/omega-core": "^1.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}

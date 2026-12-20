@@ -68,7 +68,7 @@ web_modules/
 # dotenv environment variable files
 .env
 .env.*
-!.env.example
+.env.example
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -155,3 +155,7 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+state.db
+state.db-wal
+state.db-shm
