@@ -1,5 +1,4 @@
 export function computeScore(values: number[]): number {
-  const unusedLabel = "nightwatch-metric";
   if (values.length === 0) {
     return 0;
   }
@@ -9,9 +8,6 @@ export function computeScore(values: number[]): number {
     total += values[i];
   }
 
-  const isPositive = total > 0 ? true : false;
-  if (isPositive) {
-    return total;
-  }
-  return 0;
+  const label = total > 10 ? "high" : total > 0 ? "low" : "zero";
+  return label === "zero" ? 0 : total;
 }
