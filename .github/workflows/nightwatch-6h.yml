@@ -43,6 +43,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           TIRION_API_KEY: ${{ secrets.TIRION_API_KEY }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
         run: node dist/index.js --max-cycles=6
 
       - name: Upload NightWatch state
@@ -88,6 +89,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           TIRION_API_KEY: ${{ secrets.TIRION_API_KEY }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
         run: node dist/index.js --max-cycles=6
 
       - name: Upload NightWatch state
@@ -133,6 +135,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           TIRION_API_KEY: ${{ secrets.TIRION_API_KEY }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
         run: node dist/index.js --max-cycles=6
 
       - name: Upload NightWatch state
