@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { config } from "./config.js";
 import { appendLog } from "./logger.js";
-import { initRun } from "./store.js";
+import { checkpointAndClose, initRun } from "./store.js";
 import { runCycle } from "./workflow.js";
 
 let shutdownRequested = false;
@@ -29,9 +29,24 @@ const sleep = async (milliseconds: number): Promise<void> => {
   });
 };
 
+const maxCyclesFromArgs = (args: string[]): number | undefined => {
+  const value = args.find((arg) => arg.startsWith("--max-cycles="));
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const cycles = Number(value.slice("--max-cycles=".length));
+  if (!Number.isSafeInteger(cycles) || cycles < 0) {
+    throw new Error("--max-cycles must be a non-negative integer");
+  }
+
+  return cycles;
+};
+
 const run = async (): Promise<void> => {
   const args = process.argv.slice(2);
   const once = args.includes("--once");
+  const maxCycles = maxCyclesFromArgs(args) ?? config.MAX_CYCLES;
   const resumeIndex = args.indexOf("--resume");
   const resumedRunId = resumeIndex >= 0 ? args[resumeIndex + 1] : undefined;
   const runId = resumedRunId || randomUUID();
@@ -44,19 +59,23 @@ const run = async (): Promise<void> => {
     initRun(runId);
   }
 
-  const cycles = once || resumedRunId ? 1 : config.MAX_CYCLES;
-  for (let cycle = 0; cycle < cycles && !shutdownRequested; cycle += 1) {
+  const cycles = once || resumedRunId ? 1 : maxCycles;
+  try {
+    for (let cycle = 0; cycle < cycles && !shutdownRequested; cycle += 1) {
     await appendLog("cycle_started", { runId, cycle: cycle + 1 });
     await runCycle(runId);
     await appendLog("cycle_completed", { runId, cycle: cycle + 1 });
 
-    if (cycle + 1 < cycles && !shutdownRequested) {
-      await sleep(config.CYCLE_INTERVAL_MS);
+      if (cycle + 1 < cycles && !shutdownRequested) {
+        await sleep(config.CYCLE_INTERVAL_MS);
+      }
     }
-  }
 
-  if (shutdownRequested && !shutdownLogged) {
-    requestShutdown();
+    if (shutdownRequested && !shutdownLogged) {
+      requestShutdown();
+    }
+  } finally {
+    checkpointAndClose();
   }
 };
 
