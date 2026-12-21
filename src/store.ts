@@ -111,6 +111,16 @@ export function upsertIssue(
     .run(issueKey, branchName, prUrl, status, new Date().toISOString());
 }
 
+export function checkpointAndClose(): void {
+  if (!database) {
+    return;
+  }
+
+  database.exec("PRAGMA wal_checkpoint(TRUNCATE);");
+  database.close();
+  database = undefined;
+}
+
 const initializeSchema = (): void => {
   db().exec(`
     CREATE TABLE IF NOT EXISTS runs (

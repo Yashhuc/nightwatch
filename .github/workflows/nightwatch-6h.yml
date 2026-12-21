@@ -1,0 +1,147 @@
+name: NightWatch 6h
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  NODE_VERSION: "22.18.0"
+  TIRION_SETTINGS_FILE: .github/tirion-settings.toml
+
+jobs:
+  run-phase-1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npx tsc
+
+      - name: Download prior NightWatch artifacts when available
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: nightwatch-phase-0
+          path: .
+
+      - name: Run NightWatch phase 1
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          TIRION_API_KEY: ${{ secrets.TIRION_API_KEY }}
+        run: node dist/index.js --max-cycles=6
+
+      - name: Upload NightWatch state
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightwatch-phase-1
+          path: |
+            state.db
+            logs/execution.jsonl
+            MORNING_REPORT.md
+          if-no-files-found: ignore
+
+  run-phase-2:
+    needs: run-phase-1
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npx tsc
+
+      - name: Download prior NightWatch artifacts
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: nightwatch-phase-1
+          path: .
+
+      - name: Run NightWatch phase 2
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          TIRION_API_KEY: ${{ secrets.TIRION_API_KEY }}
+        run: node dist/index.js --max-cycles=6
+
+      - name: Upload NightWatch state
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightwatch-phase-2
+          path: |
+            state.db
+            logs/execution.jsonl
+            MORNING_REPORT.md
+          if-no-files-found: ignore
+
+  run-phase-3:
+    needs: run-phase-2
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npx tsc
+
+      - name: Download prior NightWatch artifacts
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: nightwatch-phase-2
+          path: .
+
+      - name: Run NightWatch phase 3
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          TIRION_API_KEY: ${{ secrets.TIRION_API_KEY }}
+        run: node dist/index.js --max-cycles=6
+
+      - name: Upload NightWatch state
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightwatch-phase-3
+          path: |
+            state.db
+            logs/execution.jsonl
+            MORNING_REPORT.md
+          if-no-files-found: ignore
