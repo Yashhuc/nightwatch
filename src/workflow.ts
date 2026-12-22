@@ -37,7 +37,7 @@ type WorkflowContext = {
   brief: string | null;
   branchName: string | null;
   fix: TirionResult | null;
-  verify: { ok: boolean; changedFiles: string[] } | null;
+  verify: { ok: boolean; changedFiles: string[]; protectedFiles: string[] } | null;
   llmCalls: number;
   tirionCalls: number;
 };
@@ -119,8 +119,10 @@ const issueFromStep = (value: unknown): SonarIssue | null => {
 const branchNameFor = (key: string): string =>
   `nightwatch/fix-${key.replace(/[^A-Za-z0-9._/-]+/g, "-").replace(/^[-/]+|[-/]+$/g, "")}`;
 
+const guardrailInstruction = `Only modify files under ${config.TARGET_DIR}/. Never modify protected paths, including src/, src/workflow.ts, secrets or auth files, and .github/workflows/. Do not modify credentials or core runtime code.`;
+
 const deterministicBrief = (issue: SonarIssue): string =>
-  `Fix Sonar issue ${issue.key} (${issue.rule}) in ${issue.component}${issue.line === null ? "" : `:${issue.line}`}. ${issue.message} Make the smallest safe change under ${config.TARGET_DIR}/ and preserve existing behavior.`;
+  `Fix Sonar issue ${issue.key} (${issue.rule}) in ${issue.component}${issue.line === null ? "" : `:${issue.line}`}. ${issue.message} Make the smallest safe change under ${config.TARGET_DIR}/ and preserve existing behavior. ${guardrailInstruction}`;
 
 const selectIssue = async (
   issues: SonarIssue[],
@@ -147,7 +149,7 @@ const selectIssue = async (
       name: "NightwatchIssueSelector",
       model: "google:gemini-3.5-flash-lite",
       instructions:
-        "Return one short, focused coding fix brief. Do not change the selected issue or propose work outside the target path.",
+        `Return one short, focused coding fix brief. Do not change the selected issue or propose work outside the target path. ${guardrailInstruction}`,
     },
     `Selected Sonar issue JSON:\n${JSON.stringify(issue)}\nWrite a concise fix brief for this issue.`,
   );
@@ -173,11 +175,17 @@ const prepareBranch = (branchName: string): void => {
   }
 };
 
-const verifyFix = (): { ok: boolean; changedFiles: string[] } => {
+const isProtectedPath = (file: string): boolean =>
+  config.PROTECTED_PATHS.some((protectedPath) => file.startsWith(protectedPath));
+
+const verifyFix = (): { ok: boolean; changedFiles: string[]; protectedFiles: string[] } => {
   const diff = execFileSync("git", ["diff", "--name-only"], { encoding: "utf8" });
   const changedFiles = diff.split("\n").map((file) => file.trim()).filter(Boolean);
   const targetPrefix = `${config.TARGET_DIR.replace(/\/$/, "")}/`;
-  const onlyTargetFiles = changedFiles.every((file) => file.startsWith(targetPrefix));
+  const protectedFiles = changedFiles.filter(isProtectedPath);
+  const onlyTargetFiles = changedFiles.every(
+    (file) => file.startsWith(targetPrefix) && !isProtectedPath(file),
+  );
 
   let testsPassed = false;
   try {
@@ -187,7 +195,7 @@ const verifyFix = (): { ok: boolean; changedFiles: string[] } => {
     testsPassed = false;
   }
 
-  return { ok: onlyTargetFiles && testsPassed, changedFiles };
+  return { ok: onlyTargetFiles && protectedFiles.length === 0 && testsPassed, changedFiles, protectedFiles };
 };
 
 const existingPullRequest = (branchName: string): string | null => {
@@ -284,7 +292,7 @@ export async function runCycle(runId: string): Promise<void> {
           ? (output as { branchName: string }).branchName
           : null;
       } else if (stepId === "verify_fix") {
-        context.verify = output as { ok: boolean; changedFiles: string[] };
+        context.verify = output as { ok: boolean; changedFiles: string[]; protectedFiles: string[] };
       }
       continue;
     }
@@ -341,7 +349,7 @@ export async function runCycle(runId: string): Promise<void> {
         }
         case "verify_fix": {
           if (!context.selectedIssue || !context.branchName) {
-            context.verify = { ok: false, changedFiles: [] };
+            context.verify = { ok: false, changedFiles: [], protectedFiles: [] };
             output = context.verify;
             break;
           }

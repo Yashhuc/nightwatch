@@ -24,4 +24,14 @@ export const config = {
   MAX_EFFORT_MIN: numberFromEnv("MAX_EFFORT_MIN", 15),
   DB_PATH: stringFromEnv("DB_PATH", "state.db"),
   LOG_PATH: stringFromEnv("LOG_PATH", "logs/execution.jsonl"),
+  PROTECTED_PATHS: [
+    "src/",
+    "src/workflow.ts",
+    ".github/workflows/",
+    ".github/tirion-settings.toml",
+    ".env",
+    "secrets/",
+    "auth/",
+    "credentials/",
+  ],
 } as const;
