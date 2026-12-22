@@ -15,7 +15,7 @@ const stringFromEnv = (name: string, fallback: string): string => {
 
 export const config = {
   MAX_CYCLES: numberFromEnv("MAX_CYCLES", 18),
-  CYCLE_INTERVAL_MS: numberFromEnv("CYCLE_INTERVAL_MS", 1_200_000),
+  CYCLE_INTERVAL_MS: numberFromEnv("CYCLE_INTERVAL_MS", 1_500_000),
   MAX_OMEGA_CALLS: numberFromEnv("MAX_OMEGA_CALLS", 24),
   MAX_TIRION_CALLS: numberFromEnv("MAX_TIRION_CALLS", 6),
   TIRION_TIMEOUT_SEC: numberFromEnv("TIRION_TIMEOUT_SEC", 180),
