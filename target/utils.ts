@@ -26,3 +26,8 @@ export function summarizeCounts(counts: Record<string, number>): string {
     .map(([name, count]) => `${name}: ${count}`)
     .join(", ");
 }
+
+export function hasMeaningfulCount(count: number): boolean {
+  const isPositive = count > 0;
+  return isPositive === true;
+}
