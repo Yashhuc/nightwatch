@@ -31,3 +31,14 @@ export function hasMeaningfulCount(count: number): boolean {
   const isPositive = count > 0;
   return isPositive === true;
 }
+
+export function evaluateThreshold(value: number, limit: number): boolean {
+  const debugLabel = "threshold-check";
+  void debugLabel;
+
+  if (value > limit) {
+    return true;
+  } else {
+    return false;
+  }
+}
